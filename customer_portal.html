@@ -226,6 +226,31 @@
 
     let allFoods = [];
     let cart = [];
+    let loggedInCustomerId = 1; // default fallback
+
+    // Resolve actual customer ID from login email
+    (async function resolveCustomer() {
+      const email = sessionStorage.getItem('userEmail');
+      if (email) {
+        try {
+          const res = await fetch('/api/customers');
+          const customers = await res.json();
+          const match = customers.find(c => c.email === email);
+          if (match) {
+            loggedInCustomerId = match.id;
+          } else {
+            // Email not in DB — auto-register as new customer
+            const regRes = await fetch('/api/customers', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: email.split('@')[0], email: email, phone: '0000000000', city: 'Chennai' })
+            });
+            const regData = await regRes.json();
+            if (regData.success) loggedInCustomerId = regData.id;
+          }
+        } catch (e) { console.log('Could not resolve customer:', e); }
+      }
+    })();
 
     function addToCart(id, name, price) {
       cart.push({ id, name, price });
@@ -261,7 +286,7 @@
       try {
         const res = await fetch('/api/orders', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ total_amount: total, customer_id: 1 })
+          body: JSON.stringify({ total_amount: total, customer_id: loggedInCustomerId })
         });
         const data = await res.json();
         if (data.success) {

@@ -78,8 +78,8 @@
         <h3>Active Orders</h3>
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
-            <tbody id="orders-tbody"><tr><td colspan="4" style="color:var(--text-sub);">Loading...</td></tr></tbody>
+            <thead><tr><th>Order</th><th>Order ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="orders-tbody"><tr><td colspan="5" style="color:var(--text-sub);">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -108,7 +108,7 @@
         const orders = await orderRes.json();
         const ordersTbody = document.getElementById('orders-tbody');
         if (orders.length > 0) {
-          ordersTbody.innerHTML = orders.map(o => `<tr><td style="font-weight:700;">#${o.OrderID}</td><td>${new Date(o.OrderDate).toLocaleDateString()}</td><td>₹${o.TotalAmount}</td><td>
+          ordersTbody.innerHTML = orders.map(o => `<tr><td style="font-weight:700;">#${o.OrderID}</td><td>${(o.CustomerID || 1) - 1}</td><td>${new Date(o.OrderDate).toLocaleDateString()}</td><td>₹${o.TotalAmount}</td><td>
             <select class="status-select ${getStatusClass(o.OrderStatus)}" onchange="updateStatus(${o.OrderID}, this.value)">
               <option value="Placed" ${o.OrderStatus === 'Placed' ? 'selected' : ''}>Placed</option>
               <option value="Preparing" ${o.OrderStatus === 'Preparing' ? 'selected' : ''}>Preparing</option>
@@ -117,7 +117,7 @@
             </select>
           </td></tr>`).join('');
         } else {
-          ordersTbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-sub);">No active orders.</td></tr>';
+          ordersTbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-sub);">No active orders.</td></tr>';
         }
         const menuRes = await fetch('/api/food-items');
         const menu = await menuRes.json();
